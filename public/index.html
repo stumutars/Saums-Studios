@@ -1,0 +1,784 @@
+ <!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GıdaDedektifi — Akıllı İçerik & Risk Analizi</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* Yumuşak giriş animasyonu */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+    /* Yükleniyor spinner */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Üst Bilgi Çubuğu (Header) -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Logo İkonu (SVG) -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shadow-emerald-200 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0011.01 11.01zM10.5 8.5v4m0 0l2 1.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">
+            GıdaDedektifi
+            <span class="hidden sm:inline font-normal text-slate-400 mx-1">—</span>
+            <span class="block sm:inline text-sm sm:text-base font-medium text-emerald-700">Akıllı İçerik &amp; Risk Analizi</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Adım 1 Rozeti -->
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        Adım 1 Prototip (Yerel / Mock Veri)
+      </span>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+    <!-- Giriş & Analiz Kartı -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7">
+      <!-- Mod Değiştirme Sekmeleri -->
+      <div class="flex p-1 bg-slate-100 rounded-xl mb-5 max-w-md" role="tablist" aria-label="Giriş Modu">
+        <button
+          id="tab-free"
+          type="button"
+          onclick="switchMode('free')"
+          class="flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm"
+        >
+          Serbest Yemek Girişi
+        </button>
+        <button
+          id="tab-ingredients"
+          type="button"
+          onclick="switchMode('ingredients')"
+          class="flex-1 py-2.5 px-3 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900"
+        >
+          İçindekiler Listesi Yapıştır
+        </button>
+      </div>
+
+      <!-- Form Alanı -->
+      <form id="analyze-form" class="space-y-4">
+        <div id="free-input-wrap">
+          <label for="food-input" class="block text-sm font-medium text-slate-700 mb-1.5">
+            Bugün ne yedin veya hangi ürünü incelemek istiyorsun?
+          </label>
+          <input
+            id="food-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Örn: 1 tabak ıspanak, jelibon, 1 tabak pirinç pilavı..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all text-base"
+          />
+        </div>
+
+        <div id="ingredients-input-wrap" class="hidden">
+          <label for="ingredients-input" class="block text-sm font-medium text-slate-700 mb-1.5">
+            Ambalaj arkasındaki içindekiler listesini yapıştır
+          </label>
+          <textarea
+            id="ingredients-input"
+            rows="3"
+            placeholder="Örn: Glikoz şurubu, şeker, sığır jelatini, sitrik asit, yapay aroma vericiler, renklendirici (E129, E102)..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all text-sm sm:text-base resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Hızlı Deneme Butonları (Pills) + Analiz Et Butonu -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-medium text-slate-400 mr-1">Hızlı dene:</span>
+            <button type="button" onclick="quickSearch('Jelibon')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 text-slate-700 transition-colors">
+              Jelibon
+            </button>
+            <button type="button" onclick="quickSearch('1 tabak ıspanak')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 text-slate-700 transition-colors">
+              1 tabak ıspanak
+            </button>
+            <button type="button" onclick="quickSearch('1 tabak pilav')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 border border-slate-200 text-slate-700 transition-colors">
+              1 tabak pilav
+            </button>
+            <button type="button" onclick="quickSearch('Tuğla')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 transition-colors">
+              Tuğla (geçersiz test)
+            </button>
+          </div>
+
+          <button
+            id="analyze-btn"
+            type="submit"
+            class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm sm:text-base shadow-sm shadow-emerald-200 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <svg id="btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+            </svg>
+            <svg id="btn-spinner" class="w-4 h-4 spinner hidden" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            <span id="btn-text">Analiz Et</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Durum & Hata Mesajı Alanı (alert() kullanmadan) -->
+    <div id="toast-box" class="hidden rounded-xl border px-4 py-3 text-sm font-medium animate-fade-up"></div>
+
+    <!-- Analiz Sonucu Kartı -->
+    <section id="result-section" class="hidden animate-fade-up">
+      <!-- JavaScript ile dinamik olarak doldurulacak -->
+    </section>
+
+    <!-- Ortak Havuz (Cache Log) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+            </svg>
+            Simüle Edilmiş Ortak Havuz (Cache)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            A kişisi bir yemeği analiz ettiğinde havuza kaydedilir; B kişisi aynı şeyi sorduğunda API maliyeti olmadan buradan getirilir.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="resetCache()"
+          class="text-xs font-medium text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition-colors"
+        >
+          Havuzu Sıfırla
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
+              <th class="px-5 py-3 font-semibold">Slug (Anahtar)</th>
+              <th class="px-5 py-3 font-semibold">Yemek / Ürün</th>
+              <th class="px-5 py-3 font-semibold">Kalori</th>
+              <th class="px-5 py-3 font-semibold text-right">Sorgu Sayısı</th>
+            </tr>
+          </thead>
+          <tbody id="cache-table-body" class="divide-y divide-slate-100 text-sm">
+            <!-- JS ile doldurulacak -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 sm:px-6 pb-10 pt-2 text-center text-xs text-slate-400">
+    GıdaDedektifi — Adım 1 Yerel Prototip &bull; Gerçek Supabase ve Gemini API bağlantısı Adım 2 ve 3'te eklenecektir.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. SABİTLER & ÖN TANIMLI (SEED) ORTAK HAVUZ VERİLERİ
+    // =========================================================================
+    const CACHE_KEY = 'gidadedektifi_mock_pool_v1';
+
+    const SEED_DATABASE = {
+      'jelibon': {
+        slug: 'jelibon',
+        yemek: 'Jelibon / Yumuşak Şeker (100g)',
+        gecerli_yiyecek: true,
+        guven_seviyesi: 'Ambalajlı Ürün',
+        makro: {
+          kalori: 343,
+          karbonhidrat: 77,
+          protein: 6.9,
+          yag: 0.2
+        },
+        risk_uyarilari: [
+          'Glikoz-fruktoz şurubu ve yüksek serbest şeker oranı nedeniyle kan şekerinde ani dalgalanma yapabilir.',
+          'Yapay renklendiriciler (örn. E102, E129) ve aroma vericiler hassas bünyelerde ve çocuklarda dikkat gerektirir.',
+          'Sığır/domuz jelatini veya nişasta bazlı kıvam artırıcılar içerebilir; etiket kontrolü önerilir.'
+        ],
+        hazirlama_ve_miktar_notu: 'Diş minesine yapışan şekerli yapısı çürük riskini artırır. Tek seferde yüksek miktarda tüketilmesi önerilmez; tüketim sonrası su içilmesi faydalıdır.',
+        sorgu_sayisi: 4
+      },
+      '1 tabak ispanak': {
+        slug: '1 tabak ispanak',
+        yemek: '1 Tabak Ispanak Yemeği (~200g)',
+        gecerli_yiyecek: true,
+        guven_seviyesi: 'Ev Yemeği',
+        makro: {
+          kalori: 145,
+          karbonhidrat: 12,
+          protein: 5.5,
+          yag: 8.2
+        },
+        risk_uyarilari: [
+          'Yüksek oksalat içeriği nedeniyle böbrek taşı öyküsü olan kişilerde aşırı tüketim risk oluşturabilir.',
+          'Yüksek K vitamini içeriği sebebiyle kan sulandırıcı ilaçlarla (örn. varfarin) etkileşime girebilir.',
+          'İyi yıkanmadığında yaprak yüzeyinde toprak veya pestisit kalıntısı bulunabilir.'
+        ],
+        hazirlama_ve_miktar_notu: 'Çiğ yerine haşlanarak veya zeytinyağında pişirilerek tüketilmesi oksalat oranını azaltır. Pişmiş ıspanak yemeği oda sıcaklığında uzun süre bekletilmemeli ve tekrar tekrar ısıtılmamalıdır (nitrit oluşumu riski).',
+        sorgu_sayisi: 3
+      },
+      '1 tabak pilav': {
+        slug: '1 tabak pilav',
+        yemek: '1 Tabak Tereyağlı Pirinç Pilavı (~180g)',
+        gecerli_yiyecek: true,
+        guven_seviyesi: 'Ev Yemeği',
+        makro: {
+          kalori: 320,
+          karbonhidrat: 56,
+          protein: 5.2,
+          yag: 8.0
+        },
+        risk_uyarilari: [
+          'Yüksek glisemik indekse sahiptir; diyabet veya insülin direnci olanlarda porsiyon kontrolü önemlidir.',
+          'Tereyağı ile hazırlandığında süt proteini/laktoz alerjisi olan kişiler için dikkat gerektirir.',
+          'Aşırı tuzlu hazır bulyonlarla pişirilirse sodyum ve MSG oranı yükselebilir.'
+        ],
+        hazirlama_ve_miktar_notu: 'Pirinçte doğal olarak bulunabilen iz miktarda arseniği azaltmak için pişirmeden önce bol suda iyice yıkanıp süzülmesi önerilir. Soğutulmuş pilavın oda sıcaklığında uzun süre bekletilmesi gıda güvenliği açısından risklidir.',
+        sorgu_sayisi: 6
+      }
+    };
+
+    // Geçersiz girdi testi için örnek kelimeler
+    const INVALID_KEYWORDS = ['tuğla', 'tugla', 'asdasd', 'qwerty', 'beton', 'taş', 'tas', 'plastik', 'demir', 'kağıt', 'kagit'];
+
+    let currentMode = 'free';
+
+    // =========================================================================
+    // 2. YARDIMCI FONKSİYONLAR (NORMALİZASYON & CACHE YÖNETİMİ)
+    // =========================================================================
+
+    /**
+     * Kullanıcı girdisini ortak havuz anahtarına (slug) çevirir.
+     * Türkçe karakterleri sadeleştirir, küçük harfe çevirir ve fazla boşlukları temizler.
+     */
+    function normalizeSlug(text) {
+      return text
+        .toLowerCase()
+        .trim()
+        .replace(/ı/g, 'i')
+        .replace(/ğ/g, 'g')
+        .replace(/ü/g, 'u')
+        .replace(/ş/g, 's')
+        .replace(/ö/g, 'o')
+        .replace(/ç/g, 'c')
+        .replace(/[^\w\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /**
+     * LocalStorage üzerinden mevcut ortak havuzu okur.
+     */
+    function loadPool() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(SEED_DATABASE));
+          return structuredClone(SEED_DATABASE);
+        }
+        return JSON.parse(raw);
+      } catch (err) {
+        console.error('Cache okuma hatası:', err);
+        return structuredClone(SEED_DATABASE);
+      }
+    }
+
+    /**
+     * Güncellenen havuzu LocalStorage içine kaydeder.
+     */
+    function savePool(pool) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(pool));
+      } catch (err) {
+        console.error('Cache kaydetme hatası:', err);
+      }
+    }
+
+    /**
+     * Ortak havuzu başlangıç verilerine döndürür.
+     */
+    function resetCache() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(SEED_DATABASE));
+      renderCacheTable();
+      showToast('Ortak havuz başlangıç verileriyle sıfırlandı.', 'info');
+    }
+
+    /**
+     * Kullanıcıya alert() yerine şık bir bilgi kutusu gösterir.
+     */
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toast-box');
+      box.className = 'rounded-xl border px-4 py-3 text-sm font-medium animate-fade-up';
+      if (type === 'error') {
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+      } else if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      } else {
+        box.classList.add('bg-slate-100', 'border-slate-200', 'text-slate-700');
+      }
+      box.textContent = message;
+      box.classList.remove('hidden');
+
+      setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3500);
+    }
+
+    /**
+     * Sekmeler arasında geçiş yapar.
+     */
+    function switchMode(mode) {
+      currentMode = mode;
+      const tabFree = document.getElementById('tab-free');
+      const tabIng = document.getElementById('tab-ingredients');
+      const wrapFree = document.getElementById('free-input-wrap');
+      const wrapIng = document.getElementById('ingredients-input-wrap');
+
+      if (mode === 'free') {
+        tabFree.className = 'flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm';
+        tabIng.className = 'flex-1 py-2.5 px-3 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+        wrapFree.classList.remove('hidden');
+        wrapIng.classList.add('hidden');
+      } else {
+        tabIng.className = 'flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm';
+        tabFree.className = 'flex-1 py-2.5 px-3 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+        wrapIng.classList.remove('hidden');
+        wrapFree.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Hızlı deneme butonuna tıklandığında ilgili metni kutuya yazıp analiz başlatır.
+     */
+    function quickSearch(text) {
+      if (currentMode !== 'free') {
+        switchMode('free');
+      }
+      document.getElementById('food-input').value = text;
+      runAnalysis(text, 'free');
+    }
+
+    // =========================================================================
+    // 3. SİMÜLE EDİLMİŞ YAPAY ZEKA (MOCK AI) ANALİZ ÜRETİCİSİ
+    // =========================================================================
+
+    function generateMockAIResponse(rawText, slug, mode) {
+      // Geçersiz yiyecek kontrolü (çöp veri koruması simülasyonu)
+      const isInvalid =
+        slug.length < 2 ||
+        INVALID_KEYWORDS.some((bad) => slug === bad || slug.includes(bad));
+
+      if (isInvalid) {
+        return {
+          slug,
+          yemek: rawText.trim(),
+          gecerli_yiyecek: false,
+          neden: 'Bu ifade tüketilebilir bir gıda veya yemek olarak tanımlanamadı. Ortak havuzun temiz kalması için kaydedilmedi.'
+        };
+      }
+
+      // İçindekiler listesi moduna özel analiz simülasyonu
+      if (mode === 'ingredients') {
+        const lower = slug;
+        const warnings = [];
+        if (lower.includes('glikoz') || lower.includes('seker') || lower.includes('fruktoz')) {
+          warnings.push('Yüksek serbest şeker / glikoz şurubu tespit edildi; günlük şeker limitine dikkat edilmelidir.');
+        }
+        if (lower.includes('e1') || lower.includes('e2') || lower.includes('renklendirici') || lower.includes('aroma')) {
+          warnings.push('Katkı maddesi, yapay renklendirici veya aroma verici içeriyor; hassasiyeti olan bireyler için uyarı.');
+        }
+        if (lower.includes('jelatin') || lower.includes('sut') || lower.includes('gluten') || lower.includes('soya')) {
+          warnings.push('Potansiyel alerjen veya diyet kısıtlamasına (laktoz, gluten, jelatin vb.) takılabilecek bileşen içeriyor.');
+        }
+        if (warnings.length === 0) {
+          warnings.push('Standart içerik profili; ancak olası çapraz bulaşma ve alerjen uyarıları için etiket altı notunu kontrol edin.');
+        }
+
+        return {
+          slug: slug.slice(0, 32) + (slug.length > 32 ? '...' : ''),
+          yemek: 'Ambalaj İçerik Analizi',
+          gecerli_yiyecek: true,
+          guven_seviyesi: 'Ambalajlı Ürün',
+          makro: {
+            kalori: 265,
+            karbonhidrat: 42,
+            protein: 4.5,
+            yag: 8.8
+          },
+          risk_uyarilari: warnings,
+          hazirlama_ve_miktar_notu: 'Ambalajlı ürünlerde verilen değerler tipik 100g/porsiyon tahminidir. Açıldıktan sonra serin ve kuru yerde saklayın; son tüketim tarihine uyun.',
+          sorgu_sayisi: 1
+        };
+      }
+
+      // Bilinmeyen yeni bir yemek için deterministik/gerçekçi mock veri
+      const hash = Array.from(slug).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const kalori = 120 + (hash % 340);
+      const karb = 10 + (hash % 50);
+      const prot = 4 + (hash % 22);
+      const yag = 3 + (hash % 18);
+
+      return {
+        slug,
+        yemek: rawText.trim().charAt(0).toUpperCase() + rawText.trim().slice(1),
+        gecerli_yiyecek: true,
+        guven_seviyesi: 'Tahmini',
+        makro: {
+          kalori,
+          karbonhidrat: karb,
+          protein: prot,
+          yag
+        },
+        risk_uyarilari: [
+          'Bu öğe ortak havuzda ilk kez analiz edildi; hazırlama şekline göre yağ, tuz veya şeker oranı değişebilir.',
+          'Olası alerjenler (gluten, süt ürünleri, kuruyemiş vb.) kullanılan yan malzemelere göre değişiklik gösterebilir.'
+        ],
+        hazirlama_ve_miktar_notu: 'Dengeli bir öğün için yanında bol yeşillik ve yeterli su tüketilmesi önerilir. Kızartma yerine haşlama veya fırınlama tercih edilirse kalori ve doymuş yağ yükü azalır.',
+        sorgu_sayisi: 1
+      };
+    }
+
+    // =========================================================================
+    // 4. ANALİZ AKIŞI (ÖNCE CACHE, YOKSA SİMÜLE AI)
+    // =========================================================================
+
+    function setLoading(isLoading) {
+      const btn = document.getElementById('analyze-btn');
+      const icon = document.getElementById('btn-icon');
+      const spinner = document.getElementById('btn-spinner');
+      const text = document.getElementById('btn-text');
+
+      btn.disabled = isLoading;
+      if (isLoading) {
+        icon.classList.add('hidden');
+        spinner.classList.remove('hidden');
+        text.textContent = 'Analiz ediliyor...';
+      } else {
+        icon.classList.remove('hidden');
+        spinner.classList.add('hidden');
+        text.textContent = 'Analiz Et';
+      }
+    }
+
+    async function runAnalysis(rawText, mode) {
+      const cleaned = rawText.trim();
+      if (!cleaned) {
+        showToast('Lütfen önce bir yemek adı veya içindekiler listesi girin.', 'error');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        // Vercel Serverless Function'a gerçek istek
+        const apiMode = mode === 'ingredients' ? 'icindekiler' : 'yemek';
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: cleaned, mode: apiMode })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Sunucu hatası oluştu.');
+        }
+
+        const ai = data.analysis || {};
+        const fromCache = data.source === 'cache';
+
+        // Backend JSON şemasını arayüzün beklediği formata çevir
+        let result;
+        if (!ai.gecerli_yiyecek) {
+          result = {
+            slug: data.slug,
+            yemek: cleaned,
+            gecerli_yiyecek: false,
+            neden: 'Bu ifade tüketilebilir bir gıda veya yemek olarak tanımlanamadı. Ortak havuzun temiz kalması için kaydedilmedi.'
+          };
+        } else {
+          result = {
+            slug: data.slug,
+            yemek: ai.yemek_adi || cleaned,
+            gecerli_yiyecek: true,
+            guven_seviyesi: ai.guven_seviyesi || 'tahmini',
+            makro: {
+              kalori: ai.kalori_kcal ?? 0,
+              karbonhidrat: ai.makro?.karbonhidrat_g ?? 0,
+              protein: ai.makro?.protein_g ?? 0,
+              yag: ai.makro?.yag_g ?? 0
+            },
+            risk_uyarilari: Array.isArray(ai.risk_uyarilari) ? ai.risk_uyarilari : [],
+            hazirlama_ve_miktar_notu: ai.hazirlama_notu || '',
+            sorgu_sayisi: data.sorgu_sayisi || 1
+          };
+
+          // Alt tablodaki listeyi güncel tutmak için yerel havuza da yansıt
+          const pool = loadPool();
+          pool[result.slug] = result;
+          savePool(pool);
+        }
+
+        renderResult(result, fromCache);
+        renderCacheTable();
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Analiz sırasında bir hata oluştu.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // =========================================================================
+    // 5. ARAYÜZ ÇİZİM FONKSİYONLARI (RESULT & CACHE TABLE)
+    // =========================================================================
+
+    function renderResult(data, fromCache) {
+      const section = document.getElementById('result-section');
+      section.classList.remove('hidden');
+
+      // Geçersiz yiyecek senaryosu
+      if (!data.gecerli_yiyecek) {
+        section.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-rose-200 overflow-hidden animate-fade-up">
+            <div class="bg-rose-50 px-5 sm:px-6 py-4 border-b border-rose-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 text-rose-800 font-semibold">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                Geçersiz Gıda / Çöp Veri Koruması Devrede
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">
+                gecerli_yiyecek: false
+              </span>
+            </div>
+            <div class="p-5 sm:p-6">
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                <strong class="text-slate-900">"${escapeHtml(data.yemek)}"</strong> — ${escapeHtml(data.neden)}
+              </p>
+              <p class="text-xs text-slate-400 mt-4 pt-3 border-t border-slate-100">
+                Bu kontrol sayesinde herkese açık uygulamada anlamsız kelimeler ortak veritabanını kirletmez.
+              </p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Kaynak rozeti (Cache Hit vs Yeni AI Analizi)
+      const sourceBadge = fromCache
+        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Ortak Havuzdan (Cache - 0 Maliyet) &bull; #${data.sorgu_sayisi}
+          </span>`
+        : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Yeni AI Analizi (Simüle) &bull; Havuza Eklendi
+          </span>`;
+
+      // Makro çubuk oranları (görsel ölçekleme)
+      const totalGrams = Math.max(1, data.makro.karbonhidrat + data.makro.protein + data.makro.yag);
+      const carbPct = Math.min(100, Math.round((data.makro.karbonhidrat / totalGrams) * 100));
+      const protPct = Math.min(100, Math.round((data.makro.protein / totalGrams) * 100));
+      const fatPct = Math.min(100, Math.round((data.makro.yag / totalGrams) * 100));
+      const calPct = Math.min(100, Math.round((data.makro.kalori / 700) * 100));
+
+      const riskItemsHtml = data.risk_uyarilari
+        .map(
+          (item) => `
+            <li class="flex items-start gap-2.5 text-sm text-amber-950/90 leading-relaxed">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+              <span>${escapeHtml(item)}</span>
+            </li>
+          `
+        )
+        .join('');
+
+      section.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden animate-fade-up">
+          <!-- Üst Başlık ve Kaynak Rozeti -->
+          <div class="px-5 sm:px-7 py-5 border-b border-slate-100 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                  ${escapeHtml(data.guven_seviyesi)}
+                </span>
+                ${sourceBadge}
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                ${escapeHtml(data.yemek)}
+              </h2>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-7 space-y-6">
+            <!-- 4'lü Makro & Kalori Kartları -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <!-- Kalori -->
+              <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kalori</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">${data.makro.kalori} <span class="text-xs font-semibold text-slate-400">kcal</span></p>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: ${calPct}%"></div>
+                </div>
+              </div>
+              <!-- Karbonhidrat -->
+              <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Karbonhidrat</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">${data.makro.karbonhidrat} <span class="text-xs font-semibold text-slate-400">g</span></p>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden">
+                  <div class="h-full bg-sky-500 rounded-full" style="width: ${carbPct}%"></div>
+                </div>
+              </div>
+              <!-- Protein -->
+              <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Protein</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">${data.makro.protein} <span class="text-xs font-semibold text-slate-400">g</span></p>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden">
+                  <div class="h-full bg-teal-500 rounded-full" style="width: ${protPct}%"></div>
+                </div>
+              </div>
+              <!-- Yağ -->
+              <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Yağ</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-1">${data.makro.yag} <span class="text-xs font-semibold text-slate-400">g</span></p>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden">
+                  <div class="h-full bg-amber-500 rounded-full" style="width: ${fatPct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Risk ve Uyarı Kutuları (2 Sütun) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Katkı Maddeleri & Alerjenler -->
+              <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-5">
+                <h3 class="text-sm font-bold text-amber-900 flex items-center gap-2 mb-3">
+                  <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  </svg>
+                  Katkı Maddeleri &amp; Alerjenler
+                </h3>
+                <ul class="space-y-2.5">
+                  ${riskItemsHtml}
+                </ul>
+              </div>
+
+              <!-- Pişirme & Aşırı Tüketim Notu -->
+              <div class="rounded-2xl bg-indigo-50/60 border border-indigo-200/70 p-5 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-indigo-900 flex items-center gap-2 mb-3">
+                    <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z" />
+                    </svg>
+                    Pişirme &amp; Aşırı Tüketim Notu
+                  </h3>
+                  <p class="text-sm text-indigo-950/85 leading-relaxed">
+                    ${escapeHtml(data.hazirlama_ve_miktar_notu)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sorumluluk Reddi (Disclaimer) -->
+            <div class="pt-4 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-400">
+              <svg class="w-4 h-4 shrink-0 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z" />
+              </svg>
+              Bu analiz bilgilendirme amaçlı tahminidir; kesin tıbbi veya beslenme tavsiyesi değildir.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCacheTable() {
+      const tbody = document.getElementById('cache-table-body');
+      const pool = loadPool();
+      const entries = Object.values(pool).sort((a, b) => (b.sorgu_sayisi || 0) - (a.sorgu_sayisi || 0));
+
+      tbody.innerHTML = entries
+        .map(
+          (item) => `
+            <tr class="hover:bg-slate-50/80 transition-colors cursor-pointer" onclick="quickSearch('${escapeHtml(item.slug)}')" title="Tekrar sorgulamak için tıkla">
+              <td class="px-5 py-3.5 font-mono text-xs text-emerald-700 bg-emerald-50/30">${escapeHtml(item.slug)}</td>
+              <td class="px-5 py-3.5 font-medium text-slate-800">${escapeHtml(item.yemek)}</td>
+              <td class="px-5 py-3.5 text-slate-600">${item.makro.kalori} kcal</td>
+              <td class="px-5 py-3.5 text-right">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                  ${item.sorgu_sayisi}x
+                </span>
+              </td>
+            </tr>
+          `
+        )
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 6. BAŞLATMA & EVENT DİNLEYİCİLERİ
+    // =========================================================================
+    document.getElementById('analyze-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputVal =
+        currentMode === 'free'
+          ? document.getElementById('food-input').value
+          : document.getElementById('ingredients-input').value;
+      runAnalysis(inputVal, currentMode);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCacheTable();
+    });
+  </script>
+</body>
+</html>
