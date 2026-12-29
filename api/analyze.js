@@ -70,8 +70,8 @@ Kurallar:
 }
 `.trim();
 
-  const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+  
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent((GEMINI_API_KEY || "").trim())}`;
   
   const res = await fetch(url, {
     method: "POST",
