@@ -2,11 +2,10 @@ import { createClient } from "@supabase/supabase-js";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || "").trim();
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY);
 
-// Basit bellek içi rate-limit (aynı IP için dakikada max 8 yeni AI analizi)
 const rateMap = new Map();
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_NEW_AI = 8;
@@ -70,9 +69,9 @@ Kurallar:
 }
 `.trim();
 
-  
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent((GEMINI_API_KEY || "").trim())}`;
-  
+  const model = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -113,7 +112,6 @@ export default async function handler(req, res) {
     const normalizedMode = mode === "icindekiler" ? "icindekiler" : "yemek";
     const slug = slugifyFood(trimmed, normalizedMode);
 
-    // 1. Önce ortak havuzda (Supabase) ara
     const { data: cached, error: selectError } = await supabase
       .from("food_cache")
       .select("id, slug, raw_query, giris_turu, analysis, sorgu_sayisi")
@@ -139,7 +137,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2. Havuzda yoksa rate-limit kontrolü yap
     const ip =
       req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
       req.socket?.remoteAddress ||
@@ -151,10 +148,8 @@ export default async function handler(req, res) {
       });
     }
 
-    // 3. Gemini'den analiz al
     const analysis = await analyzeWithGemini(trimmed, normalizedMode);
 
-    // 4. Geçerli gıda ise ortak havuza kaydet (çöp veriyi kaydetme)
     if (analysis && analysis.gecerli_yiyecek === true) {
       const { error: insertError } = await supabase
         .from("food_cache")
